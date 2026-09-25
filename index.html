@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gia phả dòng họ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F5EDD8;
+    --paper-deep: #EBDBC0;
+    --card: #FBF7EC;
+    --ink: #2A1F14;
+    --ink-soft: #5E4E3A;
+    --ink-faint: #8F7D64;
+    --line: #C9B48A;
+    --line-soft: #DCCFB0;
+    --lacquer: #8B2E24;
+    --lacquer-dark: #6A2018;
+    --lacquer-tint: #F2D9D3;
+    --gold: #A67C2A;
+    --gold-tint: #EDE0BA;
+    --danger: #8B2E24;
+    --shadow-sm: 0 1px 2px rgba(42,31,20,0.06);
+    --shadow-md: 0 4px 16px rgba(42,31,20,0.08);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;}
+  button,input,textarea,select{font-family:inherit;}
+  ::-webkit-scrollbar{width:7px;height:7px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);}
+
+  /* ---------- Header ---------- */
+  .app-header{
+    display:flex;align-items:center;gap:16px;
+    padding:14px 24px;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(180deg, var(--paper-deep) 0%, #E8D7B8 100%);
+    flex-wrap:wrap;
+    flex-shrink:0;
+  }
+  .header-titles{flex:1;min-width:180px;}
+  #familyName{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+    font-size:24px;color:var(--ink);
+    border:none;background:transparent;outline:none;
+    width:100%;padding:0;margin:0;border-bottom:1px dashed transparent;
+    resize:none;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;
+    display:block;line-height:1.25;min-height:0;
+    field-sizing: content;
+  }
+  #familyName:hover,#familyName:focus{border-bottom-color:var(--line);}
+  .stats-line{font-size:12.5px;color:var(--ink-soft);margin-top:2px;letter-spacing:0.01em;}
+  .compiler-line{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .compiler-line input{
+    border:none;background:transparent;outline:none;color:var(--ink-faint);
+    font-family:inherit;font-size:12px;width:280px;max-width:65vw;
+    border-bottom:1px dashed transparent;padding:0 0 1px;
+  }
+  .compiler-line input:hover,.compiler-line input:focus{border-bottom-color:var(--line);color:var(--ink-soft);}
+  .header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .btn{
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    padding:8px 14px;
+    border-radius:var(--radius);
+    font-size:13.5px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:hover{background:#F8F1E0;border-color:var(--ink-faint);}
+  .btn:active{transform:translateY(0.5px);}
+  .btn-primary{
+    background: linear-gradient(180deg, #9A3429 0%, var(--lacquer) 100%);
+    border-color: var(--lacquer-dark);
+    color:#F9EDE4;
+  }
+  .btn-primary:hover{background:linear-gradient(180deg, var(--lacquer) 0%, var(--lacquer-dark) 100%);border-color:var(--lacquer-dark);}
+  .btn-ghost{border-color:transparent;background:transparent;box-shadow:none;}
+  .btn-ghost:hover{background:rgba(42,31,20,0.05);}
+  .btn-danger{color:var(--lacquer);}
+  .btn-danger:hover{background:var(--lacquer-tint);border-color:var(--lacquer-tint);}
+  .icon{width:15px;height:15px;flex-shrink:0;}
+
+  /* ---------- Tabs ---------- */
+  .view-tabs{
+    display:flex;gap:2px;padding:0 24px;
+    background:var(--paper-deep);
+    border-bottom:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .view-tab{
+    padding:11px 18px;border:none;background:none;cursor:pointer;
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;
+    color:var(--ink-soft);border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .view-tab:hover{color:var(--ink);}
+  .view-tab.active{
+    color:var(--lacquer-dark);
+    border-bottom-color:var(--lacquer);
+    font-style:normal;font-weight:600;
+  }
+
+  /* ---------- Layout ---------- */
+  .app-body{display:flex;flex:1;min-height:0;overflow:hidden;}
+  .sidebar{
+    width:340px;flex-shrink:0;
+    border-right:1px solid var(--line);
+    background:var(--card);
+    display:flex;flex-direction:column;
+    min-height:0;
+  }
+  .sidebar-search{padding:14px 14px 8px;}
+  .sidebar-search input{
+    width:100%;padding:9px 12px;
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--paper);color:var(--ink);
+    font-size:13.5px;outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .sidebar-search input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(166,124,42,0.12);
+  }
+  .sidebar-search input::placeholder{color:var(--ink-faint);}
+  .tree-scroll{
+    flex:1;
+    overflow-x:auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:4px 0 28px 8px;
+    touch-action:pan-x pan-y;
+  }
+  .tree-scroll-inner{
+    display:block;
+    min-width:max-content;
+    width:100%;
+    padding-bottom:8px;
+    box-sizing:border-box;
+  }
+  .empty-tree{
+    padding:36px 18px;text-align:center;color:var(--ink-soft);
+  }
+  .empty-tree p{font-size:13.5px;line-height:1.65;margin:6px 0 18px;}
+
+  .resize-handle{
+    width:14px;flex-shrink:0;
+    background:var(--paper-deep);
+    border-left:1px solid var(--line);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    cursor:col-resize;
+  }
+  .resize-arrow{
+    width:18px;height:18px;padding:0;
+    border:1px solid var(--line);border-radius:3px;
+    background:var(--card);color:var(--ink-soft);
+    font-size:9px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition: background .12s, color .12s;
+  }
+  .resize-arrow:hover{background:var(--paper);color:var(--ink);border-color:var(--ink-faint);}
+
+  /* ---------- Tree nodes ---------- */
+  .tree-node{position:relative;min-width:100%;}
+  .tree-children{margin-left:20px;position:relative;min-width:calc(100% - 20px);}
+  .tree-children::before{
+    content:"";position:absolute;left:-12px;top:0;bottom:12px;
+    width:1px;background:var(--line-soft);
+  }
+  .tree-row{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 0 6px 8px;border-radius:0;cursor:pointer;
+    position:relative;
+    transition: background .12s ease;
+    width:100%;
+    min-width:max-content;
+    box-sizing:border-box;
+  }
+  .tree-row:hover{background:rgba(235,219,192,0.55);}
+  .tree-row.active{
+    background:var(--gold-tint);
+    box-shadow: inset 0 0 0 1px rgba(166,124,42,0.18);
+  }
+  .tree-children .tree-row::before{
+    content:"";position:absolute;left:-12px;top:15px;width:12px;height:1px;
+    background:var(--line-soft);
+  }
+  .twisty{
+    width:16px;height:16px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-faint);font-size:10px;cursor:pointer;user-select:none;
+    border-radius:2px;
+  }
+  .twisty:hover{color:var(--ink);background:rgba(42,31,20,0.06);}
+  .twisty.hidden-twisty{visibility:hidden;}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;
+    background:var(--gold-tint);color:var(--lacquer-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;overflow:hidden;
+    border:1px solid var(--line-soft);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .row-text{flex:1 1 auto;min-width:8em;padding-right:6px;}
+  .row-name{
+    font-size:13.5px;color:var(--ink);
+    white-space:nowrap;
+  }
+  .row-sub{font-size:11px;color:var(--ink-faint);margin-top:1px;white-space:nowrap;}
+  /* Cột «Đời» cố định sát mép phải khi vuốt ngang — tên cây trượt bên dưới */
+  .gen-badge{
+    font-size:10px;color:var(--lacquer-dark);
+    background:var(--lacquer-tint);
+    border-radius:3px;padding:3px 8px;flex-shrink:0;
+    font-weight:500;letter-spacing:0.02em;
+    position:sticky;
+    right:4px;
+    z-index:5;
+    margin-left:10px;
+    box-shadow:
+      -8px 0 0 6px var(--card),
+      -14px 0 12px 2px var(--card);
+  }
+  .tree-row:hover .gen-badge{
+    box-shadow:
+      -8px 0 0 6px rgba(245,237,216,0.98),
+      -14px 0 12px 2px rgba(245,237,216,0.98);
+  }
+  .tree-row.active .gen-badge{
+    box-shadow:
+      -8px 0 0 6px var(--gold-tint),
+      -14px 0 12px 2px var(--gold-tint);
+  }
+
+  /* ---------- Main panel ---------- */
+  .main-panel{
+    flex:1;padding:28px 36px;overflow-y:auto;min-height:0;
+    display:flex;flex-direction:column;
+  }
+  .panel-empty{
+    max-width:400px;margin:56px auto;text-align:center;color:var(--ink-soft);
+  }
+  .panel-empty h2{font-size:22px;margin:0 0 8px;color:var(--ink);}
+  .panel-empty p{font-size:14px;line-height:1.7;margin:0 0 20px;}
+
+  .detail-card{max-width:640px;margin:0 auto;}
+  .detail-page-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-bottom:20px;flex-wrap:wrap;
+  }
+  .detail-page-bar .back-btn{flex-shrink:0;}
+  .detail-page-footer{
+    margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;justify-content:center;
+  }
+  /* Khi xem chi tiết / form: ẩn cây, panel full width */
+  body.page-detail .sidebar,
+  body.page-detail .resize-handle{display:none !important;}
+  body.page-detail .main-panel{display:flex !important;}
+  /* Khi chỉ xem cây: cây full width, ẩn panel trống */
+  body.page-tree .sidebar{
+    width:100% !important;max-width:100%;border-right:none;
+  }
+  body.page-tree .resize-handle{display:none !important;}
+  body.page-tree .main-panel{display:none !important;}
+  .detail-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px;}
+  .detail-photo{
+    width:88px;height:88px;border-radius:50%;flex-shrink:0;
+    background:var(--gold-tint);color:var(--lacquer-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;
+    overflow:hidden;border:1px solid var(--line-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  .detail-photo img{width:100%;height:100%;object-fit:cover;}
+  .detail-name{font-size:26px;margin:0 0 4px;color:var(--ink);line-height:1.25;}
+  .couple-name{
+    cursor:pointer;color:var(--ink-faint);
+    padding-bottom:1px;border-bottom:1px dashed transparent;
+    transition: color .12s, border-color .12s;
+  }
+  .couple-name:hover{color:var(--ink-soft);border-bottom-color:var(--line);}
+  .couple-name.active{color:var(--ink);border-bottom-color:transparent;}
+  .couple-sep{color:var(--ink-faint);margin:0 7px;font-style:normal;}
+  .detail-gen{
+    display:inline-block;font-size:12px;color:var(--lacquer-dark);
+    background:var(--lacquer-tint);border-radius:3px;padding:2px 9px;margin-bottom:6px;
+    font-weight:500;
+  }
+  .detail-actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
+  .info-grid{border-top:1px solid var(--line);margin-top:4px;}
+  .info-row{
+    display:flex;padding:12px 0;border-bottom:1px solid var(--line-soft);
+    font-size:14px;gap:16px;
+  }
+  .info-label{width:140px;flex-shrink:0;color:var(--ink-soft);}
+  .info-value{color:var(--ink);}
+  .info-value.empty{color:var(--ink-faint);font-style:italic;}
+  .info-row.add-spouse-row{border-bottom:none;padding-top:10px;padding-bottom:2px;}
+  .link-btn{
+    background:none;border:none;padding:0;
+    color:var(--lacquer-dark);text-decoration:underline;cursor:pointer;
+    font-size:13.5px;font-family:inherit;
+  }
+  .link-btn:hover{color:var(--lacquer);}
+
+  /* ---------- Form ---------- */
+  .form-card{max-width:540px;}
+  .form-card h2{font-size:22px;margin:0 0 20px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:4px;font-weight:500;}
+  .field input[type=text], .field input[type=number]{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--card);color:var(--ink);font-size:14px;outline:none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(166,124,42,0.12);
+  }
+  .field-row{display:flex;gap:12px;}
+  .field-row .field{flex:1;}
+  .photo-upload{display:flex;align-items:center;gap:12px;}
+  .form-subheading{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;
+    color:var(--lacquer-dark);margin:22px 0 12px;padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .form-subheading small{
+    font-family:'Be Vietnam Pro',sans-serif;font-style:normal;
+    font-size:11.5px;color:var(--ink-faint);margin-left:6px;
+  }
+  .photo-preview{
+    width:60px;height:60px;border-radius:50%;background:var(--gold-tint);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    border:1px solid var(--line-soft);color:var(--ink-faint);font-size:11px;flex-shrink:0;
+  }
+  .photo-preview img{width:100%;height:100%;object-fit:cover;}
+  .form-actions{
+    display:flex;gap:8px;margin-top:20px;padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .hint{font-size:12px;color:var(--ink-faint);margin-top:4px;line-height:1.5;}
+
+  /* ---------- History & Cemetery ---------- */
+  .history-card{max-width:100%;flex:1;display:flex;flex-direction:column;min-height:0;}
+  .form-card.history-card,.detail-card.history-card{max-width:100%;}
+  .history-text{white-space:pre-wrap;line-height:1.85;font-size:15px;color:var(--ink);}
+  .history-textarea{
+    width:100%;box-sizing:border-box;flex:1;min-height:300px;
+    padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--card);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;
+    font-size:14.5px;line-height:1.8;resize:vertical;outline:none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .history-textarea:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(166,124,42,0.12);
+  }
+  .cemetery-card{max-width:780px;}
+  .cemetery-gen-heading{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;
+    color:var(--lacquer-dark);margin:22px 0 6px;padding-bottom:5px;
+    border-bottom:1px solid var(--line);
+  }
+  .cemetery-gen-heading:first-of-type{margin-top:4px;}
+  .cemetery-row{
+    padding:9px 0;border-bottom:1px solid var(--line-soft);
+    font-size:13.5px;line-height:1.55;
+    display:flex;align-items:center;flex-wrap:wrap;gap:0;
+  }
+  .cemetery-avatar{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;margin-right:10px;
+    background:var(--gold-tint);color:var(--lacquer-dark);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font-size:11px;font-weight:600;border:1px solid var(--line-soft);
+  }
+  .cemetery-avatar img{width:100%;height:100%;object-fit:cover;}
+  .cemetery-row .cemetery-label{color:var(--lacquer-dark);font-weight:600;margin-right:4px;}
+  .cemetery-row .cemetery-name{font-weight:600;color:var(--ink);margin-right:12px;}
+  .cemetery-row .cemetery-meta{color:var(--ink-soft);font-size:12.5px;margin-right:14px;}
+
+  /* ---------- Event photos ---------- */
+  .events-card{max-width:960px;}
+  .events-toolbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-bottom:18px;flex-wrap:wrap;
+  }
+  .events-toolbar h2{margin:0;}
+  .events-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px;
+  }
+  .event-card{
+    background:var(--card);
+    border:1px solid var(--line-soft);
+    border-radius:6px;
+    overflow:hidden;
+    cursor:pointer;
+    transition: border-color .15s, box-shadow .15s;
+    display:flex;flex-direction:column;
+  }
+  .event-card:hover{
+    border-color:var(--line);
+    box-shadow:var(--shadow-md);
+  }
+  .event-thumb{
+    width:100%;aspect-ratio:4/3;background:var(--gold-tint);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;color:var(--ink-faint);font-size:13px;
+  }
+  .event-thumb img{width:100%;height:100%;object-fit:cover;}
+  .event-body{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column;gap:4px;}
+  .event-title{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.35;}
+  .event-date{font-size:12px;color:var(--lacquer-dark);}
+  .event-note{font-size:12.5px;color:var(--ink-soft);line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .event-empty{
+    text-align:center;padding:48px 20px;color:var(--ink-soft);
+  }
+  .event-empty p{font-size:14px;line-height:1.65;margin:0 0 18px;}
+  .event-detail-photo{
+    width:100%;max-height:360px;object-fit:contain;border-radius:6px;
+    background:var(--gold-tint);border:1px solid var(--line-soft);
+    margin-bottom:18px;
+  }
+  .event-detail-photo-wrap{
+    width:100%;max-height:360px;border-radius:6px;overflow:hidden;
+    background:var(--gold-tint);border:1px solid var(--line-soft);
+    margin-bottom:18px;display:flex;align-items:center;justify-content:center;
+    min-height:180px;color:var(--ink-faint);
+  }
+  .event-detail-photo-wrap img{max-width:100%;max-height:360px;object-fit:contain;}
+
+  /* ---------- Menu ---------- */
+  .menu-wrap{position:relative;}
+  .menu-pop{
+    position:absolute;right:0;top:calc(100% + 6px);
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-md);
+    min-width:220px;z-index:30;overflow:hidden;
+  }
+  .menu-pop button{
+    display:block;width:100%;text-align:left;padding:10px 14px;border:none;background:none;
+    font-size:13.5px;color:var(--ink);cursor:pointer;
+    transition: background .1s;
+  }
+  .menu-pop button:hover{background:var(--paper);}
+  .menu-pop button.danger{color:var(--lacquer);}
+  .hidden{display:none !important;}
+
+  /* ---------- Readonly badge ---------- */
+  .readonly-badge{
+    font-size:11.5px;color:var(--ink-faint);margin-top:3px;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .readonly-badge::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--ink-faint);opacity:0.7;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 820px){
+    body{height:auto;overflow:visible;}
+    .app-header{padding:12px 14px;gap:10px;}
+    .header-actions{flex-wrap:nowrap;gap:5px;width:100%;}
+    .header-actions .btn{
+      flex:1;min-width:0;padding:8px 6px;font-size:12px;
+      justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;gap:0;
+    }
+    .header-actions > .btn > .icon{display:none;}
+    .menu-wrap{flex-shrink:0;}
+    .menu-wrap .btn{flex:none;padding:8px 10px;}
+    .app-body{flex-direction:column;flex:none;min-height:0;overflow:visible;}
+    .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--line);max-height:calc(100vh - 180px);}
+    body.page-tree .sidebar{max-height:none;height:auto;flex:1;min-height:50vh;}
+    body.page-tree .tree-scroll{max-height:calc(100vh - 200px);}
+    .resize-handle{display:none;}
+    .main-panel{padding:20px 16px;overflow-y:visible;display:block;}
+    .panel-empty{display:none;}
+    .history-card{display:block;}
+    .history-textarea{flex:none;height:60vh;}
+    #familyName{font-size:18px;line-height:1.2;}
+    .view-tabs{padding:0 14px;}
+    .view-tab{padding:10px 12px;font-size:15px;}
+    .tree-children{margin-left:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-titles">
+    <textarea id="familyName" rows="1" spellcheck="false">Gia phả dòng họ</textarea>
+    <div class="stats-line" id="statsLine">Chưa có thành viên nào</div>
+    <div class="compiler-line">Biên soạn: <input id="compilerName" type="text" placeholder="(chưa đặt tên)" spellcheck="false"></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="btnExport" title="Xuất file HTML để tiếp tục chỉnh sửa">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+      Xuất file cập nhật
+    </button>
+    <button class="btn" id="btnExportDocx" title="Tải file Word để in">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Tải file Word
+    </button>
+    <div class="menu-wrap">
+      <button class="btn btn-ghost" id="btnMenu" title="Thêm tùy chọn">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+      <div class="menu-pop hidden" id="menuPop">
+        <button id="btnExportShare">Xuất bản chia sẻ (chỉ xem)</button>
+        <button id="btnExportJson">Sao lưu dữ liệu (.json)</button>
+        <button id="btnImport">Nhập dữ liệu (.json / .html)</button>
+        <button class="danger" id="btnClearAll">Xóa toàn bộ dữ liệu</button>
+      </div>
+    </div>
+    <input type="file" id="importFile" accept=".json,.html" class="hidden">
+  </div>
+</header>
+
+<nav class="view-tabs">
+  <button class="view-tab active" id="tabTree" data-view="tree">Cây gia phả</button>
+  <button class="view-tab" id="tabHistory" data-view="history">Lược sử dòng họ</button>
+  <button class="view-tab" id="tabCemetery" data-view="cemetery">Nghĩa trang</button>
+  <button class="view-tab" id="tabEvents" data-view="events">Ảnh sự kiện</button>
+</nav>
+
+<div class="app-body">
+  <aside class="sidebar">
+    <div class="sidebar-search">
+      <input type="text" id="searchInput" placeholder="Tìm theo họ tên..." autocomplete="off">
+    </div>
+    <div class="tree-scroll" id="treeScroll"></div>
+  </aside>
+
+  <div class="resize-handle" id="resizeHandle" title="Kéo hoặc bấm mũi tên để đổi độ rộng">
+    <button class="resize-arrow" id="resizeLeftBtn" title="Thu hẹp">◀</button>
+    <button class="resize-arrow" id="resizeRightBtn" title="Mở rộng">▶</button>
+  </div>
+
+  <main class="main-panel" id="mainPanel"></main>
+</div>
+
+<script id="family-data" type="application/json">{"familyName":"Gia phả dòng họ","members":[]}</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  var state = { familyName: "Gia phả dòng họ", members: [], history: "", compiler: "", events: [] };
+  var currentView = 'tree';
+  var selectedId = null;
+  var expanded = {};
+  var searchTerm = "";
+  var pendingPhotoData = null;
+  var pendingSpousePhotoData = null;
+  var pendingEventPhotoData = null;
+  var viewSpouse = false;
+  var isReadOnly = false;
+  var pageOverlay = false; // true khi đang xem chi tiết / form (ẩn cây)
+
+  function loadInitial(){
+    var embedded = null;
+    try{ embedded = JSON.parse(document.getElementById('family-data').textContent); }catch(e){}
+    if(embedded && embedded.mode === 'readonly'){
+      state.familyName = embedded.familyName || state.familyName;
+      state.members = embedded.members || [];
+      state.history = embedded.history || '';
+      state.compiler = embedded.compiler || '';
+      state.events = embedded.events || [];
+      isReadOnly = true;
+    }else{
+      var stored = null;
+      try{ var raw = localStorage.getItem('giaPhaData'); if(raw) stored = JSON.parse(raw); }catch(e){}
+      var data = stored || embedded;
+      if(data && data.members){
+        state.familyName = data.familyName || state.familyName;
+        state.members = data.members;
+        state.history = data.history || '';
+        state.compiler = data.compiler || '';
+        state.events = data.events || [];
+      }
+      isReadOnly = false;
+    }
+    // Chuẩn hóa dữ liệu spouse cũ → spouses[]
+    state.members.forEach(function(m){
+      if(m.spouses && Array.isArray(m.spouses)){
+        m.spouses.forEach(function(s){ if(!s.id) s.id = uid(); });
+        return;
+      }
+      var so = null;
+      if(typeof m.spouse === 'string'){ so = m.spouse ? { name: m.spouse } : null; }
+      else if(m.spouse){ so = m.spouse; }
+      m.spouses = (so && so.name) ? [Object.assign({ id: uid() }, so)] : [];
+      delete m.spouse;
+    });
+  }
+
+  function applyReadOnlyUI(){
+    if(!isReadOnly) return;
+    ['btnExport'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.style.display = 'none';
+    });
+    var menuWrap = document.querySelector('.menu-wrap');
+    if(menuWrap) menuWrap.style.display = 'none';
+    var fn = document.getElementById('familyName');
+    if(fn){ fn.readOnly = true; fn.style.cursor = 'default'; }
+    var cn = document.getElementById('compilerName');
+    if(cn){ cn.readOnly = true; cn.style.cursor = 'default'; }
+    var statsLine = document.getElementById('statsLine');
+    if(statsLine){
+      var badge = document.createElement('div');
+      badge.className = 'readonly-badge';
+      badge.textContent = 'Bản chia sẻ — chỉ xem, không chỉnh sửa được';
+      statsLine.insertAdjacentElement('afterend', badge);
+    }
+  }
+
+  function persist(){
+    if(isReadOnly) return;
+    try{ localStorage.setItem('giaPhaData', JSON.stringify(state)); }catch(e){}
+  }
+
+  function uid(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+  function extractYear(str){
+    if(!str) return null;
+    var matches = String(str).match(/\d{3,4}/g);
+    if(!matches) return null;
+    for(var i = matches.length - 1; i >= 0; i--){
+      var y = parseInt(matches[i], 10);
+      if(y >= 1000 && y <= 2200) return y;
+    }
+    return null;
+  }
+
+  // Anh em ruột: nhiều tuổi (năm sinh nhỏ hơn) xếp trên.
+  // Không có năm sinh → người nhập trước (id tạo sớm hơn) xếp trên.
+  function compareSiblings(a, b){
+    var ya = extractYear(a.birth);
+    var yb = extractYear(b.birth);
+    if(ya != null && yb != null && ya !== yb) return ya - yb;
+    if(ya != null && yb == null) return -1;
+    if(ya == null && yb != null) return 1;
+    // Cùng năm hoặc đều không có năm sinh: theo thứ tự nhập (uid chứa m + timestamp)
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  }
+
+  function getMember(id){ return state.members.find(function(m){ return m.id === id; }); }
+
+  function getChildren(parentId){
+    return state.members.filter(function(m){ return m.parentId === parentId; })
+      .sort(compareSiblings);
+  }
+
+  function initials(name){
+    if(!name) return '?';
+    var parts = name.trim().split(/\s+/);
+    return (parts[parts.length - 1] || '?').charAt(0).toUpperCase();
+  }
+
+  function escapeHtml(s){
+    return (s || '').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function getSpouses(m){ return (m && m.spouses) || []; }
+
+  function spouseKeyForChild(child){
+    if(!child.parentId) return null;
+    var parent = getMember(child.parentId);
+    var sps = getSpouses(parent);
+    if(sps.length <= 1) return sps.length ? sps[0].id : null;
+    return child.spouseId || sps[0].id;
+  }
+
+  function getChildrenFor(memberId, spouseObjOrNull){
+    var parent = getMember(memberId);
+    var sps = getSpouses(parent);
+    var all = state.members.filter(function(c){ return c.parentId === memberId; });
+    if(sps.length <= 1){
+      return all.sort(compareSiblings);
+    }
+    var targetId = spouseObjOrNull ? spouseObjOrNull.id : sps[0].id;
+    return all.filter(function(c){ return (c.spouseId || sps[0].id) === targetId; })
+      .sort(compareSiblings);
+  }
+
+  function coupleRowsOf(m){
+    var sps = getSpouses(m);
+    if(sps.length <= 1){
+      return [{ rowKey: m.id, member: m, spouse: sps[0] || null }];
+    }
+    return sps.map(function(sp){ return { rowKey: m.id + '::' + sp.id, member: m, spouse: sp }; });
+  }
+
+  function getMemberByRowKey(key){
+    if(!key) return null;
+    var idx = key.indexOf('::');
+    if(idx === -1){
+      var m = getMember(key);
+      if(!m) return null;
+      var sps = getSpouses(m);
+      return { rowKey: key, member: m, spouse: sps.length === 1 ? sps[0] : null };
+    }
+    var memberId = key.substring(0, idx);
+    var spouseId = key.substring(idx + 2);
+    var m2 = getMember(memberId);
+    if(!m2) return null;
+    var sp2 = getSpouses(m2).find(function(s){ return s.id === spouseId; }) || null;
+    return { rowKey: key, member: m2, spouse: sp2 };
+  }
+
+  function rowMatches(r){
+    if(!searchTerm) return true;
+    var inMain = (r.member.name || '').toLowerCase().indexOf(searchTerm) !== -1;
+    var inSpouse = !!(r.spouse && r.spouse.name && r.spouse.name.toLowerCase().indexOf(searchTerm) !== -1);
+    return inMain || inSpouse;
+  }
+
+  function subtreeMatchesRow(r){
+    if(rowMatches(r)) return true;
+    var kids = getChildrenFor(r.member.id, r.spouse);
+    return kids.some(function(c){ return coupleRowsOf(c).some(subtreeMatchesRow); });
+  }
+
+  function renderStats(){
+    var total = state.members.length;
+    var gens = {};
+    state.members.forEach(function(m){ if(m.generation) gens[m.generation] = true; });
+    var genCount = Object.keys(gens).length;
+    document.getElementById('statsLine').textContent = total === 0
+      ? 'Chưa có thành viên nào'
+      : total + ' thành viên · ' + genCount + ' đời';
+  }
+
+  function renderTree(){
+    var container = document.getElementById('treeScroll');
+    if(state.members.length === 0){
+      container.innerHTML = isReadOnly
+        ? '<div class="empty-tree"><p>Chưa có dữ liệu.</p></div>'
+        : '<div class="empty-tree">' +
+          '<p>Chưa có tổ tiên nào được ghi lại.<br>Bắt đầu bằng cách thêm vị khởi tổ (đời 1) của dòng họ.</p>' +
+          '<button class="btn btn-primary" id="btnEmptyAdd">Thêm khởi tổ</button>' +
+          '</div>';
+      var emptyAddBtn = document.getElementById('btnEmptyAdd');
+      if(emptyAddBtn) emptyAddBtn.addEventListener('click', function(){
+        pageOverlay = true;
+        openForm({});
+      });
+      return;
+    }
+    var rootMembers = state.members.filter(function(m){ return !m.parentId; })
+      .sort(compareSiblings);
+    var rootRows = [];
+    rootMembers.forEach(function(m){ coupleRowsOf(m).forEach(function(r){ rootRows.push(r); }); });
+    var visibleRoots = rootRows.filter(subtreeMatchesRow);
+    if(visibleRoots.length === 0){
+      container.innerHTML = '<div class="empty-tree"><p>Không tìm thấy thành viên phù hợp.</p></div>';
+      return;
+    }
+    container.innerHTML = '<div class="tree-scroll-inner">' + visibleRoots.map(renderRowNode).join('') + '</div>';
+    bindTreeEvents();
+  }
+
+  function renderRowNode(r){
+    var kids = getChildrenFor(r.member.id, r.spouse);
+    var childRows = [];
+    kids.forEach(function(c){ coupleRowsOf(c).forEach(function(cr){ childRows.push(cr); }); });
+    var visibleChildRows = childRows.filter(subtreeMatchesRow);
+    var hasChildren = visibleChildRows.length > 0;
+    var isOpen = expanded[r.rowKey] !== false;
+    var photo = r.member.photo
+      ? '<img src="' + r.member.photo + '" alt="">'
+      : escapeHtml(initials(r.member.name));
+    var dates = [];
+    if(r.member.birth) dates.push(r.member.birth);
+    if(r.member.death) dates.push('† ' + r.member.death);
+    var spouseSuffix = (r.spouse && r.spouse.name) ? ' &amp; ' + escapeHtml(r.spouse.name) : '';
+    var html = '<div class="tree-node">' +
+      '<div class="tree-row' + (r.rowKey === selectedId ? ' active' : '') + '" data-key="' + r.rowKey + '">' +
+        '<span class="twisty' + (hasChildren ? '' : ' hidden-twisty') + '" data-toggle="' + r.rowKey + '">' + (isOpen ? '▾' : '▸') + '</span>' +
+        '<span class="avatar">' + photo + '</span>' +
+        '<span class="row-text">' +
+          '<div class="row-name">' + escapeHtml(r.member.name || '(chưa đặt tên)') + spouseSuffix + '</div>' +
+          '<div class="row-sub">' + escapeHtml(dates.join(' – ')) + '</div>' +
+        '</span>' +
+        '<span class="gen-badge">Đời ' + (r.member.generation || '?') + '</span>' +
+      '</div>';
+    if(hasChildren && isOpen){
+      html += '<div class="tree-children">' + visibleChildRows.map(renderRowNode).join('') + '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function bindTreeEvents(){
+    document.querySelectorAll('.tree-row').forEach(function(row){
+      row.addEventListener('click', function(e){
+        if(e.target.closest('.twisty')) return;
+        try{
+          var ts = document.getElementById('treeScroll');
+          if(ts) ts._savedScroll = ts.scrollTop;
+        }catch(e){}
+        selectedId = row.getAttribute('data-key');
+        viewSpouse = false;
+        pageOverlay = true;
+        renderAll();
+      });
+    });
+    document.querySelectorAll('.twisty').forEach(function(t){
+      t.addEventListener('click', function(e){
+        e.stopPropagation();
+        var key = t.getAttribute('data-toggle');
+        expanded[key] = expanded[key] === false ? true : false;
+        renderTree();
+      });
+    });
+  }
+
+  function backToTree(){
+    selectedId = null;
+    pageOverlay = false;
+    viewSpouse = false;
+    renderAll();
+    // Cuộn cây về vị trí đã chọn trước (nếu còn)
+    try{
+      var treeScroll = document.getElementById('treeScroll');
+      if(treeScroll) treeScroll.scrollTop = treeScroll._savedScroll || 0;
+    }catch(e){}
+  }
+
+  function updatePageLayout(){
+    document.body.classList.remove('page-tree', 'page-detail');
+    if(currentView !== 'tree') return;
+    if(pageOverlay || selectedId){
+      document.body.classList.add('page-detail');
+    } else {
+      document.body.classList.add('page-tree');
+    }
+  }
+
+  function renderMain(){
+    var panel = document.getElementById('mainPanel');
+    var ctx = selectedId ? getMemberByRowKey(selectedId) : null;
+    if(!ctx){
+      panel.innerHTML = '';
+      return;
+    }
+    pageOverlay = true;
+    var m = ctx.member, currentSpouse = ctx.spouse;
+    var showSpouse = !!(viewSpouse && currentSpouse && currentSpouse.name);
+    var photoData = showSpouse ? (currentSpouse.photo || null) : (m.photo || null);
+    var displayName = showSpouse ? currentSpouse.name : (m.name || '(chưa đặt tên)');
+    var photo = photoData
+      ? '<img src="' + photoData + '" alt="">'
+      : escapeHtml(initials(displayName));
+
+    var coupleHtml = '<span class="couple-name' + (showSpouse ? '' : ' active') + '" data-who="main">' +
+      escapeHtml(m.name || '(chưa đặt tên)') + '</span>';
+    if(currentSpouse && currentSpouse.name){
+      coupleHtml += '<span class="couple-sep">&amp;</span>' +
+        '<span class="couple-name' + (showSpouse ? ' active' : '') + '" data-who="spouse">' +
+        escapeHtml(currentSpouse.name) + '</span>';
+    }
+
+    var infoHtml;
+    if(showSpouse){
+      infoHtml =
+        infoRow('Ngày sinh', currentSpouse.birth) +
+        infoRow('Ngày mất', currentSpouse.death) +
+        infoRow('Hưởng thọ', currentSpouse.tho ? (currentSpouse.tho + (/^\d+$/.test(currentSpouse.tho) ? ' tuổi' : '')) : '') +
+        infoRow('Nơi an táng', currentSpouse.burial) +
+        infoRow('Chồng/vợ', m.name) +
+        infoRow('Ghi chú', currentSpouse.note) +
+        (isReadOnly ? '' :
+          '<div class="info-row add-spouse-row"><div class="info-label"></div><div class="info-value">' +
+            '<button class="link-btn" id="btnAddSpouse">+ Thêm vợ/chồng khác cho ' + escapeHtml(m.name) + '</button>' +
+          '</div></div>');
+    } else {
+      infoHtml =
+        infoRow('Ngày sinh', m.birth) +
+        infoRow('Ngày mất', m.death) +
+        infoRow('Hưởng thọ', m.tho ? (m.tho + (/^\d+$/.test(m.tho) ? ' tuổi' : '')) : '') +
+        infoRow('Nơi an táng', m.burial) +
+        infoRow('Vợ/chồng', (currentSpouse && currentSpouse.name) ? currentSpouse.name : '') +
+        infoRow('Ghi chú', m.note);
+      if(!currentSpouse && !isReadOnly){
+        infoHtml += '<div class="info-row add-spouse-row"><div class="info-label"></div><div class="info-value">' +
+          '<button class="link-btn" id="btnAddSpouse">+ Thêm vợ/chồng</button>' +
+        '</div></div>';
+      }
+    }
+
+    var backBar =
+      '<div class="detail-page-bar">' +
+        '<button class="btn back-btn" id="btnBackToTree">← Về cây gia phả</button>' +
+      '</div>';
+    var backFooter =
+      '<div class="detail-page-footer">' +
+        '<button class="btn" id="btnBackToTreeFooter">← Về cây gia phả</button>' +
+      '</div>';
+
+    panel.innerHTML =
+      '<div class="detail-card">' +
+        backBar +
+        '<div class="detail-head">' +
+          '<div class="detail-photo">' + photo + '</div>' +
+          '<div>' +
+            '<div class="detail-gen">Đời thứ ' + (m.generation || '?') + '</div>' +
+            '<h2 class="detail-name serif">' + coupleHtml + '</h2>' +
+            (isReadOnly ? '' :
+            '<div class="detail-actions">' +
+              '<button class="btn" id="btnAddChild">Thêm con</button>' +
+              '<button class="btn" id="btnEditMember">Sửa thông tin</button>' +
+              (!showSpouse ? '<button class="btn" id="btnMergeSpouse">Gộp làm vợ/chồng của...</button>' : '') +
+              '<button class="btn btn-danger" id="btnDeleteMember">Xóa</button>' +
+            '</div>') +
+          '</div>' +
+        '</div>' +
+        '<div class="info-grid">' + infoHtml + '</div>' +
+        backFooter +
+      '</div>';
+
+    document.getElementById('btnBackToTree').addEventListener('click', backToTree);
+    document.getElementById('btnBackToTreeFooter').addEventListener('click', backToTree);
+
+    var addChildBtn = document.getElementById('btnAddChild');
+    if(addChildBtn) addChildBtn.addEventListener('click', function(){
+      openForm({ parentId: m.id, childSpouseId: currentSpouse ? currentSpouse.id : null });
+    });
+    var editBtn = document.getElementById('btnEditMember');
+    if(editBtn) editBtn.addEventListener('click', function(){
+      openForm({ parentId: m.parentId, editId: m.id, editSpouseId: currentSpouse ? currentSpouse.id : null });
+    });
+    var delBtn = document.getElementById('btnDeleteMember');
+    if(delBtn) delBtn.addEventListener('click', function(){ deleteMember(m.id); });
+    var mergeBtn = document.getElementById('btnMergeSpouse');
+    if(mergeBtn) mergeBtn.addEventListener('click', function(){ openMergeSpouseForm(m.id); });
+    var addSpBtn = document.getElementById('btnAddSpouse');
+    if(addSpBtn) addSpBtn.addEventListener('click', function(){ openAddSpouseForm(m.id); });
+    panel.querySelectorAll('.couple-name').forEach(function(el){
+      el.addEventListener('click', function(){
+        viewSpouse = (el.getAttribute('data-who') === 'spouse');
+        renderMain();
+      });
+    });
+  }
+
+  function infoRow(label, value){
+    return '<div class="info-row"><div class="info-label">' + label + '</div>' +
+      '<div class="info-value' + (value ? '' : ' empty') + '">' +
+      (value ? escapeHtml(value) : 'Chưa rõ') + '</div></div>';
+  }
+
+  function bindPhotoInput(inputId, previewId, getCurrent, setCurrent){
+    var inputEl = document.getElementById(inputId);
+    if(!inputEl) return;
+    inputEl.addEventListener('change', function(e){
+      var file = e.target.files[0];
+      if(!file) return;
+      var previewEl = document.getElementById(previewId);
+      previewEl.textContent = 'Đang xử lý...';
+      function restorePreview(){
+        var cur = getCurrent();
+        previewEl.innerHTML = cur ? '<img src="' + cur + '">' : 'Ảnh';
+      }
+      var reader = new FileReader();
+      reader.onerror = function(){
+        alert('Không đọc được file ảnh này. Vui lòng thử lại.');
+        restorePreview();
+      };
+      reader.onload = function(ev){
+        var rawDataUrl = ev.target.result;
+        var img = new Image();
+        img.onerror = function(){
+          alert('Không hiển thị được ảnh này (có thể do định dạng HEIC của iPhone). Vui lòng chọn ảnh JPG hoặc PNG.');
+          restorePreview();
+        };
+        img.onload = function(){
+          var newData;
+          try{
+            var maxDim = 320;
+            var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            var w = Math.round(img.width * scale) || 1, h = Math.round(img.height * scale) || 1;
+            var canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            newData = canvas.toDataURL('image/jpeg', 0.85);
+          }catch(err){
+            newData = rawDataUrl;
+          }
+          setCurrent(newData);
+          previewEl.innerHTML = '<img src="' + newData + '">';
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openForm(options){
+    options = options || {};
+    var parentId = options.parentId || null;
+    var editId = options.editId || null;
+    var editSpouseId = options.editSpouseId || null;
+    var childSpouseId = options.childSpouseId || null;
+
+    var editing = editId ? getMember(editId) : null;
+    var editingSpouse = null;
+    if(editing){
+      var sps = getSpouses(editing);
+      if(editSpouseId){ editingSpouse = sps.find(function(s){ return s.id === editSpouseId; }) || null; }
+      else if(sps.length === 1){ editingSpouse = sps[0]; }
+    }
+    pendingPhotoData = editing ? (editing.photo || null) : null;
+    pendingSpousePhotoData = editingSpouse ? (editingSpouse.photo || null) : null;
+    var sp = editingSpouse;
+    var parent = parentId ? getMember(parentId) : null;
+    var defaultGen = editing ? editing.generation : (parent ? (Number(parent.generation) || 1) + 1 : 1);
+
+    pageOverlay = true;
+    updatePageLayout();
+
+    var panel = document.getElementById('mainPanel');
+    panel.innerHTML =
+      '<div class="form-card">' +
+        '<div class="detail-page-bar"><button class="btn back-btn" id="btnFormBack">← Quay lại</button></div>' +
+        '<h2 class="serif">' + (editing ? 'Sửa thông tin thành viên' : (parent ? 'Thêm con của ' + escapeHtml(parent.name) : 'Thêm thành viên')) + '</h2>' +
+        '<div class="field">' +
+          '<label>Ảnh</label>' +
+          '<div class="photo-upload">' +
+            '<div class="photo-preview" id="photoPreview">' + (pendingPhotoData ? '<img src="' + pendingPhotoData + '">' : 'Ảnh') + '</div>' +
+            '<input type="file" id="photoInput" accept="image/*">' +
+          '</div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Họ và tên</label><input type="text" id="fName" value="' + escapeHtml(editing ? editing.name : '') + '"></div>' +
+          '<div class="field" style="max-width:100px;"><label>Đời thứ</label><input type="number" id="fGen" min="1" value="' + defaultGen + '"></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Ngày sinh</label><input type="text" id="fBirth" placeholder="VD: 12/3/1954 hoặc 1954" value="' + escapeHtml(editing ? editing.birth : '') + '"></div>' +
+          '<div class="field"><label>Ngày mất</label><input type="text" id="fDeath" placeholder="Để trống nếu còn sống" value="' + escapeHtml(editing ? editing.death : '') + '"></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field" style="max-width:150px;"><label>Hưởng thọ</label><input type="text" id="fTho" placeholder="Tự tính" value="' + escapeHtml(editing ? editing.tho : '') + '"></div>' +
+          '<div class="field"><label>Nơi an táng</label><input type="text" id="fBurial" placeholder="VD: Nghĩa trang dòng họ, xã..." value="' + escapeHtml(editing ? editing.burial : '') + '"></div>' +
+        '</div>' +
+        '<div class="hint" style="margin:-8px 0 14px;">Hưởng thọ sẽ tự tính khi có đủ năm sinh và năm mất (có thể sửa tay).</div>' +
+        '<div class="field"><label>Ghi chú</label><input type="text" id="fNote" placeholder="Thông tin thêm (không bắt buộc)" value="' + escapeHtml(editing ? editing.note : '') + '"></div>' +
+
+        '<div class="form-subheading">Thông tin vợ/chồng ' +
+          (editing && getSpouses(editing).length > 1
+            ? '<small>(đang sửa: ' + escapeHtml(sp ? sp.name : '') + ' — có thể thêm vợ/chồng khác sau khi lưu)</small>'
+            : '<small>(không bắt buộc)</small>') +
+        '</div>' +
+        '<div class="field">' +
+          '<label>Ảnh vợ/chồng</label>' +
+          '<div class="photo-upload">' +
+            '<div class="photo-preview" id="photoPreview2">' + (pendingSpousePhotoData ? '<img src="' + pendingSpousePhotoData + '">' : 'Ảnh') + '</div>' +
+            '<input type="file" id="photoInput2" accept="image/*">' +
+          '</div>' +
+        '</div>' +
+        '<div class="field"><label>Họ tên vợ/chồng</label><input type="text" id="fSpouseName" placeholder="Họ và tên" value="' + escapeHtml(sp ? sp.name : '') + '"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Ngày sinh</label><input type="text" id="fSpouseBirth" placeholder="VD: 12/3/1954 hoặc 1954" value="' + escapeHtml(sp ? sp.birth : '') + '"></div>' +
+          '<div class="field"><label>Ngày mất</label><input type="text" id="fSpouseDeath" placeholder="Để trống nếu còn sống" value="' + escapeHtml(sp ? sp.death : '') + '"></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field" style="max-width:150px;"><label>Hưởng thọ</label><input type="text" id="fSpouseTho" placeholder="Tự tính" value="' + escapeHtml(sp ? sp.tho : '') + '"></div>' +
+          '<div class="field"><label>Nơi an táng</label><input type="text" id="fSpouseBurial" placeholder="VD: Nghĩa trang dòng họ, xã..." value="' + escapeHtml(sp ? sp.burial : '') + '"></div>' +
+        '</div>' +
+        '<div class="field"><label>Ghi chú</label><input type="text" id="fSpouseNote" placeholder="Thông tin thêm (không bắt buộc)" value="' + escapeHtml(sp ? sp.note : '') + '"></div>' +
+
+        (parent && !editing
+          ? '<div class="hint">Sẽ được thêm làm con của ' + escapeHtml(parent.name) +
+            (childSpouseId ? ' (nhánh vợ/chồng đang chọn)' : '') + '.</div>'
+          : '') +
+        '<div class="form-actions">' +
+          '<button class="btn btn-primary" id="fSave">Lưu</button>' +
+          '<button class="btn" id="fCancel">Hủy</button>' +
+        '</div>' +
+      '</div>';
+
+    var thoManuallyEdited = !!(editing && editing.tho);
+    function maybeAutoTho(){
+      if(thoManuallyEdited) return;
+      var thoField = document.getElementById('fTho');
+      var by = extractYear(document.getElementById('fBirth').value);
+      var dy = extractYear(document.getElementById('fDeath').value);
+      if(by && dy && dy >= by){
+        thoField.value = String(dy - by + 1);
+      } else {
+        thoField.value = '';
+      }
+    }
+    document.getElementById('fBirth').addEventListener('input', maybeAutoTho);
+    document.getElementById('fDeath').addEventListener('input', maybeAutoTho);
+    document.getElementById('fTho').addEventListener('input', function(){ thoManuallyEdited = true; });
+
+    var spouseThoManuallyEdited = !!(sp && sp.tho);
+    function maybeAutoSpouseTho(){
+      if(spouseThoManuallyEdited) return;
+      var thoField = document.getElementById('fSpouseTho');
+      var by = extractYear(document.getElementById('fSpouseBirth').value);
+      var dy = extractYear(document.getElementById('fSpouseDeath').value);
+      if(by && dy && dy >= by){
+        thoField.value = String(dy - by + 1);
+      } else {
+        thoField.value = '';
+      }
+    }
+    document.getElementById('fSpouseBirth').addEventListener('input', maybeAutoSpouseTho);
+    document.getElementById('fSpouseDeath').addEventListener('input', maybeAutoSpouseTho);
+    document.getElementById('fSpouseTho').addEventListener('input', function(){ spouseThoManuallyEdited = true; });
+
+    bindPhotoInput('photoInput', 'photoPreview', function(){ return pendingPhotoData; }, function(v){ pendingPhotoData = v; });
+    bindPhotoInput('photoInput2', 'photoPreview2', function(){ return pendingSpousePhotoData; }, function(v){ pendingSpousePhotoData = v; });
+
+    document.getElementById('fSave').addEventListener('click', function(){
+      var name = document.getElementById('fName').value.trim();
+      if(!name){ alert('Vui lòng nhập họ và tên.'); return; }
+      var gen = Number(document.getElementById('fGen').value) || 1;
+      var spouseName = document.getElementById('fSpouseName').value.trim();
+      var spouseObj = null;
+      if(spouseName){
+        spouseObj = {
+          name: spouseName,
+          birth: document.getElementById('fSpouseBirth').value.trim(),
+          death: document.getElementById('fSpouseDeath').value.trim(),
+          tho: document.getElementById('fSpouseTho').value.trim(),
+          burial: document.getElementById('fSpouseBurial').value.trim(),
+          note: document.getElementById('fSpouseNote').value.trim(),
+          photo: pendingSpousePhotoData || null
+        };
+      }
+      var payload = {
+        name: name,
+        generation: gen,
+        birth: document.getElementById('fBirth').value.trim(),
+        death: document.getElementById('fDeath').value.trim(),
+        tho: document.getElementById('fTho').value.trim(),
+        burial: document.getElementById('fBurial').value.trim(),
+        note: document.getElementById('fNote').value.trim(),
+        photo: pendingPhotoData || null
+      };
+      if(editing){
+        Object.assign(editing, payload);
+        if(!editing.spouses) editing.spouses = [];
+        if(editingSpouse){
+          if(spouseObj){
+            Object.assign(editingSpouse, spouseObj);
+          } else {
+            editing.spouses = editing.spouses.filter(function(s){ return s.id !== editingSpouse.id; });
+          }
+        } else if(spouseObj){
+          spouseObj.id = uid();
+          editing.spouses.push(spouseObj);
+          editingSpouse = spouseObj;
+        }
+        selectedId = getSpouses(editing).length > 1 && editingSpouse
+          ? (editing.id + '::' + editingSpouse.id)
+          : editing.id;
+      } else {
+        var newMember = Object.assign({
+          id: uid(),
+          parentId: parentId || null,
+          spouseId: childSpouseId || null
+        }, payload);
+        newMember.spouses = spouseObj ? [Object.assign({ id: uid() }, spouseObj)] : [];
+        state.members.push(newMember);
+        if(newMember.parentId) expanded[newMember.parentId] = true;
+        selectedId = newMember.id;
+      }
+      viewSpouse = false;
+      pageOverlay = true;
+      persist();
+      renderAll();
+    });
+    function cancelForm(){
+      if(selectedId && getMemberByRowKey(selectedId)){
+        pageOverlay = true;
+        renderAll();
+      } else {
+        backToTree();
+      }
+    }
+    document.getElementById('fCancel').addEventListener('click', cancelForm);
+    document.getElementById('btnFormBack').addEventListener('click', cancelForm);
+  }
+
+  function openAddSpouseForm(memberId){
+    var member = getMember(memberId);
+    if(!member) return;
+    pendingSpousePhotoData = null;
+    pageOverlay = true;
+    updatePageLayout();
+    var panel = document.getElementById('mainPanel');
+    panel.innerHTML =
+      '<div class="form-card">' +
+        '<div class="detail-page-bar"><button class="btn back-btn" id="btnFormBack">← Quay lại</button></div>' +
+        '<h2 class="serif">Thêm vợ/chồng khác của ' + escapeHtml(member.name) + '</h2>' +
+        '<div class="field">' +
+          '<label>Ảnh</label>' +
+          '<div class="photo-upload">' +
+            '<div class="photo-preview" id="photoPreview2">Ảnh</div>' +
+            '<input type="file" id="photoInput2" accept="image/*">' +
+          '</div>' +
+        '</div>' +
+        '<div class="field"><label>Họ tên vợ/chồng</label><input type="text" id="fSpouseName" placeholder="Họ và tên"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Ngày sinh</label><input type="text" id="fSpouseBirth" placeholder="VD: 12/3/1954 hoặc 1954"></div>' +
+          '<div class="field"><label>Ngày mất</label><input type="text" id="fSpouseDeath" placeholder="Để trống nếu còn sống"></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field" style="max-width:150px;"><label>Hưởng thọ</label><input type="text" id="fSpouseTho" placeholder="Tự tính"></div>' +
+          '<div class="field"><label>Nơi an táng</label><input type="text" id="fSpouseBurial" placeholder="VD: Nghĩa trang dòng họ, xã..."></div>' +
+        '</div>' +
+        '<div class="field"><label>Ghi chú</label><input type="text" id="fSpouseNote" placeholder="Thông tin thêm (không bắt buộc)"></div>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-primary" id="fSaveSpouse">Lưu</button>' +
+          '<button class="btn" id="fCancelSpouse">Hủy</button>' +
+        '</div>' +
+      '</div>';
+
+    var manualTho = false;
+    function autoTho(){
+      if(manualTho) return;
+      var by = extractYear(document.getElementById('fSpouseBirth').value);
+      var dy = extractYear(document.getElementById('fSpouseDeath').value);
+      var f = document.getElementById('fSpouseTho');
+      f.value = (by && dy && dy >= by) ? String(dy - by + 1) : '';
+    }
+    document.getElementById('fSpouseBirth').addEventListener('input', autoTho);
+    document.getElementById('fSpouseDeath').addEventListener('input', autoTho);
+    document.getElementById('fSpouseTho').addEventListener('input', function(){ manualTho = true; });
+
+    bindPhotoInput('photoInput2', 'photoPreview2', function(){ return pendingSpousePhotoData; }, function(v){ pendingSpousePhotoData = v; });
+
+    document.getElementById('fSaveSpouse').addEventListener('click', function(){
+      var name = document.getElementById('fSpouseName').value.trim();
+      if(!name){ alert('Vui lòng nhập họ tên vợ/chồng.'); return; }
+      var newSpouse = {
+        id: uid(),
+        name: name,
+        birth: document.getElementById('fSpouseBirth').value.trim(),
+        death: document.getElementById('fSpouseDeath').value.trim(),
+        tho: document.getElementById('fSpouseTho').value.trim(),
+        burial: document.getElementById('fSpouseBurial').value.trim(),
+        note: document.getElementById('fSpouseNote').value.trim(),
+        photo: pendingSpousePhotoData || null
+      };
+      if(!member.spouses) member.spouses = [];
+      member.spouses.push(newSpouse);
+      selectedId = member.spouses.length > 1 ? (member.id + '::' + newSpouse.id) : member.id;
+      viewSpouse = true;
+      persist();
+      renderAll();
+    });
+    function cancelSpouseForm(){
+      pageOverlay = true;
+      renderAll();
+    }
+    document.getElementById('fCancelSpouse').addEventListener('click', cancelSpouseForm);
+    var formBack = document.getElementById('btnFormBack');
+    if(formBack) formBack.addEventListener('click', cancelSpouseForm);
+  }
+
+  function openMergeSpouseForm(sourceId){
+    var source = getMember(sourceId);
+    if(!source) return;
+    pageOverlay = true;
+    updatePageLayout();
+    var panel = document.getElementById('mainPanel');
+    var others = state.members.filter(function(x){ return x.id !== sourceId; })
+      .sort(function(a,b){
+        var ga = Number(a.generation) || 0, gb = Number(b.generation) || 0;
+        if(ga !== gb) return ga - gb;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+    panel.innerHTML =
+      '<div class="form-card">' +
+        '<div class="detail-page-bar"><button class="btn back-btn" id="btnFormBack">← Quay lại</button></div>' +
+        '<h2 class="serif">Gộp "' + escapeHtml(source.name) + '" làm vợ/chồng của...</h2>' +
+        '<p class="hint" style="margin:-4px 0 16px;line-height:1.65;">Chọn người mà "' + escapeHtml(source.name) +
+          '" là vợ/chồng. Toàn bộ thông tin sẽ được chuyển vào mục vợ/chồng; dòng riêng trên cây sẽ được gỡ bỏ. Nếu đang có con, các con sẽ được chuyển sang đứng dưới người được chọn.</p>' +
+        '<div class="field"><input type="text" id="mergeSearch" placeholder="Tìm theo họ tên..." style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:14px;outline:none;"></div>' +
+        '<div id="mergeList" style="max-height:360px;overflow-y:auto;border-top:1px solid var(--line);margin-top:8px;"></div>' +
+        '<div class="form-actions"><button class="btn" id="mergeCancel">Hủy</button></div>' +
+      '</div>';
+
+    function renderList(filter){
+      var list = others.filter(function(x){ return !filter || (x.name || '').toLowerCase().indexOf(filter) !== -1; });
+      var listEl = document.getElementById('mergeList');
+      listEl.innerHTML = list.length ? list.map(function(x){
+        var spouseTag = getSpouses(x).map(function(s){ return s.name; }).filter(Boolean)
+          .map(function(n){ return ' &amp; ' + escapeHtml(n); }).join('');
+        return '<div class="tree-row" data-target="' + x.id + '" style="cursor:pointer;">' +
+          '<span class="row-text"><div class="row-name">' + escapeHtml(x.name) + spouseTag + '</div>' +
+          '<div class="row-sub">Đời ' + (x.generation || '?') + '</div></span></div>';
+      }).join('') : '<div class="hint" style="padding:14px 4px;">Không tìm thấy người phù hợp.</div>';
+      listEl.querySelectorAll('[data-target]').forEach(function(row){
+        row.addEventListener('click', function(){ doMergeSpouse(sourceId, row.getAttribute('data-target')); });
+      });
+    }
+    renderList('');
+    document.getElementById('mergeSearch').addEventListener('input', function(e){
+      renderList(e.target.value.trim().toLowerCase());
+    });
+    function cancelMerge(){ pageOverlay = true; renderAll(); }
+    document.getElementById('mergeCancel').addEventListener('click', cancelMerge);
+    var mb = document.getElementById('btnFormBack');
+    if(mb) mb.addEventListener('click', cancelMerge);
+  }
+
+  function doMergeSpouse(sourceId, targetId){
+    var source = getMember(sourceId);
+    var target = getMember(targetId);
+    if(!source || !target) return;
+    if(!confirm('Gộp "' + source.name + '" làm vợ/chồng của "' + target.name + '"?\nHành động này không thể hoàn tác.')) return;
+    var newSpouse = {
+      id: uid(),
+      name: source.name,
+      birth: source.birth || '',
+      death: source.death || '',
+      tho: source.tho || '',
+      burial: source.burial || '',
+      note: source.note || '',
+      photo: source.photo || null
+    };
+    var children = getChildren(sourceId);
+    children.forEach(function(c){ c.parentId = target.id; c.spouseId = newSpouse.id; });
+    if(!target.spouses) target.spouses = [];
+    target.spouses.push(newSpouse);
+    state.members = state.members.filter(function(m){ return m.id !== sourceId; });
+    if(expanded[sourceId] !== undefined) delete expanded[sourceId];
+    selectedId = target.spouses.length > 1 ? (target.id + '::' + newSpouse.id) : target.id;
+    viewSpouse = true;
+    pageOverlay = true;
+    persist();
+    renderAll();
+  }
+
+  function deleteMember(id){
+    var children = getChildren(id);
+    if(children.length > 0){
+      if(!confirm('Người này có ' + children.length + ' con trong cây. Xóa sẽ đưa các con lên làm gốc mới của nhánh. Tiếp tục?')) return;
+      children.forEach(function(c){ c.parentId = null; });
+    } else {
+      if(!confirm('Xóa thành viên này khỏi gia phả?')) return;
+    }
+    state.members = state.members.filter(function(m){ return m.id !== id; });
+    selectedId = null;
+    pageOverlay = false;
+    persist();
+    renderAll();
+  }
+
+  function renderHistoryView(){
+    var panel = document.getElementById('mainPanel');
+    if(isReadOnly){
+      var content = state.history && state.history.trim()
+        ? '<div class="history-text">' + escapeHtml(state.history) + '</div>'
+        : '<p class="hint">Chưa có nội dung lược sử.</p>';
+      panel.innerHTML =
+        '<div class="detail-card history-card">' +
+          '<h2 class="serif">Lược sử dòng họ</h2>' +
+          content +
+        '</div>';
+      return;
+    }
+    panel.innerHTML =
+      '<div class="form-card history-card">' +
+        '<h2 class="serif">Lược sử dòng họ</h2>' +
+        '<p class="hint" style="margin:-4px 0 12px;">Ghi lại nguồn gốc, quá trình hình thành, các chi họ, truyền thống, sự kiện quan trọng... để con cháu đời sau được biết.</p>' +
+        '<textarea id="historyText" class="history-textarea" placeholder="Bắt đầu ghi lại lược sử dòng họ...">' +
+          escapeHtml(state.history || '') + '</textarea>' +
+        '<div class="form-actions"><button class="btn btn-primary" id="btnSaveHistory">Lưu</button></div>' +
+      '</div>';
+    document.getElementById('btnSaveHistory').addEventListener('click', function(){
+      state.history = document.getElementById('historyText').value;
+      persist();
+      var btn = document.getElementById('btnSaveHistory');
+      var original = btn.textContent;
+      btn.textContent = 'Đã lưu ✓';
+      setTimeout(function(){ btn.textContent = original; }, 1400);
+    });
+  }
+
+  function renderCemeteryView(){
+    var panel = document.getElementById('mainPanel');
+    var entries = [];
+    state.members.forEach(function(m){
+      if((m.death && m.death.trim()) || (m.tho && m.tho.trim())){
+        entries.push({
+          label: 'Ông', name: m.name, birth: m.birth, death: m.death,
+          tho: m.tho, photo: m.photo || null, generation: Number(m.generation) || 0
+        });
+      }
+      getSpouses(m).forEach(function(sp){
+        if((sp.death && sp.death.trim()) || (sp.tho && sp.tho.trim())){
+          entries.push({
+            label: 'Bà', name: sp.name, birth: sp.birth, death: sp.death,
+            tho: sp.tho, photo: sp.photo || null, generation: Number(m.generation) || 0
+          });
+        }
+      });
+    });
+    if(entries.length === 0){
+      panel.innerHTML =
+        '<div class="detail-card cemetery-card">' +
+          '<h2 class="serif">Nghĩa trang dòng họ</h2>' +
+          '<p class="hint">Chưa có ai được ghi ngày mất trong cây gia phả.</p>' +
+        '</div>';
+      return;
+    }
+    var byGen = {};
+    entries.forEach(function(e){ (byGen[e.generation] = byGen[e.generation] || []).push(e); });
+    var gens = Object.keys(byGen).map(Number).sort(function(a,b){ return a - b; });
+    gens.forEach(function(g){
+      byGen[g].sort(function(a,b){
+        var ya = extractYear(a.birth) || 9999, yb = extractYear(b.birth) || 9999;
+        if(ya !== yb) return ya - yb;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+    });
+    var html =
+      '<div class="detail-card cemetery-card">' +
+        '<h2 class="serif">Nghĩa trang dòng họ</h2>' +
+        '<p class="hint" style="margin:-4px 0 6px;">Tự động tổng hợp từ cây gia phả — những người đã có ghi ngày mất, sắp xếp theo đời.</p>';
+    gens.forEach(function(g){
+      html += '<div class="cemetery-gen-heading">ĐỜI THỨ ' + g + '</div>';
+      byGen[g].forEach(function(e){
+        var avatar = e.photo
+          ? '<img src="' + e.photo + '" alt="">'
+          : escapeHtml(initials(e.name));
+        html +=
+          '<div class="cemetery-row">' +
+            '<span class="cemetery-avatar">' + avatar + '</span>' +
+            '<span class="cemetery-label">' + e.label + ':</span>' +
+            '<span class="cemetery-name">' + escapeHtml(e.name || '(chưa đặt tên)') + '</span>' +
+            '<span class="cemetery-meta">Sinh: ' + escapeHtml(e.birth || 'chưa rõ') + '</span>' +
+            '<span class="cemetery-meta">Mất: ' + escapeHtml(e.death || 'chưa rõ') + '</span>' +
+            '<span class="cemetery-meta">Hưởng thọ: ' +
+              (e.tho ? escapeHtml(e.tho) + (/^\d+$/.test(e.tho) ? ' tuổi' : '') : 'chưa rõ') +
+            '</span>' +
+          '</div>';
+      });
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+  }
+
+  function getEvent(id){
+    return (state.events || []).find(function(e){ return e.id === id; });
+  }
+
+  function renderEventsView(){
+    var panel = document.getElementById('mainPanel');
+    var events = state.events || [];
+    // Sắp xếp mới nhất trước (theo date nếu có, không thì theo id)
+    var sorted = events.slice().sort(function(a, b){
+      var da = a.date || '', db = b.date || '';
+      if(da && db) return db.localeCompare(da);
+      if(da) return -1;
+      if(db) return 1;
+      return (b.id || '').localeCompare(a.id || '');
+    });
+
+    var toolbar =
+      '<div class="events-toolbar">' +
+        '<h2 class="serif">Ảnh sự kiện dòng họ</h2>' +
+        (isReadOnly ? '' : '<button class="btn btn-primary" id="btnAddEvent">+ Thêm ảnh sự kiện</button>') +
+      '</div>';
+
+    if(sorted.length === 0){
+      panel.innerHTML =
+        '<div class="detail-card events-card">' +
+          toolbar +
+          '<div class="event-empty">' +
+            '<p>Chưa có ảnh sự kiện nào được lưu.<br>Đây là nơi lưu ảnh lễ giỗ, họp mặt, kỷ niệm… của dòng họ.</p>' +
+            (isReadOnly ? '' : '<button class="btn btn-primary" id="btnAddEventEmpty">Thêm ảnh sự kiện đầu tiên</button>') +
+          '</div>' +
+        '</div>';
+      var emptyBtn = document.getElementById('btnAddEventEmpty');
+      if(emptyBtn) emptyBtn.addEventListener('click', function(){ openEventForm(null); });
+      var addBtn0 = document.getElementById('btnAddEvent');
+      if(addBtn0) addBtn0.addEventListener('click', function(){ openEventForm(null); });
+      return;
+    }
+
+    var grid = sorted.map(function(ev){
+      var thumb = ev.photo
+        ? '<img src="' + ev.photo + '" alt="">'
+        : 'Chưa có ảnh';
+      return '<div class="event-card" data-event-id="' + ev.id + '">' +
+        '<div class="event-thumb">' + thumb + '</div>' +
+        '<div class="event-body">' +
+          '<div class="event-title">' + escapeHtml(ev.title || '(Chưa đặt tên)') + '</div>' +
+          (ev.date ? '<div class="event-date">' + escapeHtml(ev.date) + '</div>' : '') +
+          (ev.note ? '<div class="event-note">' + escapeHtml(ev.note) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    panel.innerHTML =
+      '<div class="detail-card events-card">' +
+        toolbar +
+        '<p class="hint" style="margin:-6px 0 14px;">Lưu trữ ảnh các sự kiện quan trọng của dòng họ (lễ giỗ, họp mặt, kỷ niệm…).</p>' +
+        '<div class="events-grid">' + grid + '</div>' +
+      '</div>';
+
+    var addBtn = document.getElementById('btnAddEvent');
+    if(addBtn) addBtn.addEventListener('click', function(){ openEventForm(null); });
+    panel.querySelectorAll('.event-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        openEventDetail(card.getAttribute('data-event-id'));
+      });
+    });
+  }
+
+  function openEventDetail(eventId){
+    var ev = getEvent(eventId);
+    if(!ev) return;
+    var panel = document.getElementById('mainPanel');
+    var photoHtml = ev.photo
+      ? '<div class="event-detail-photo-wrap"><img src="' + ev.photo + '" alt=""></div>'
+      : '<div class="event-detail-photo-wrap">Chưa có ảnh</div>';
+
+    panel.innerHTML =
+      '<div class="detail-card events-card">' +
+        '<div class="detail-actions" style="margin-bottom:14px;">' +
+          '<button class="btn" id="btnBackEvents">← Quay lại</button>' +
+          (isReadOnly ? '' :
+            '<button class="btn" id="btnEditEvent">Sửa</button>' +
+            '<button class="btn btn-danger" id="btnDeleteEvent">Xóa</button>') +
+        '</div>' +
+        photoHtml +
+        '<h2 class="serif" style="margin:0 0 6px;">' + escapeHtml(ev.title || '(Chưa đặt tên)') + '</h2>' +
+        (ev.date ? '<div class="detail-gen" style="margin-bottom:12px;">' + escapeHtml(ev.date) + '</div>' : '') +
+        '<div class="info-grid">' +
+          infoRow('Ngày sự kiện', ev.date) +
+          infoRow('Ghi chú', ev.note) +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnBackEvents').addEventListener('click', function(){ renderEventsView(); });
+    var editBtn = document.getElementById('btnEditEvent');
+    if(editBtn) editBtn.addEventListener('click', function(){ openEventForm(ev.id); });
+    var delBtn = document.getElementById('btnDeleteEvent');
+    if(delBtn) delBtn.addEventListener('click', function(){
+      if(!confirm('Xóa ảnh sự kiện "' + (ev.title || '') + '"?')) return;
+      state.events = (state.events || []).filter(function(e){ return e.id !== ev.id; });
+      persist();
+      renderEventsView();
+    });
+  }
+
+  function openEventForm(editId){
+    var editing = editId ? getEvent(editId) : null;
+    pendingEventPhotoData = editing ? (editing.photo || null) : null;
+    var panel = document.getElementById('mainPanel');
+    panel.innerHTML =
+      '<div class="form-card">' +
+        '<h2 class="serif">' + (editing ? 'Sửa ảnh sự kiện' : 'Thêm ảnh sự kiện') + '</h2>' +
+        '<div class="field">' +
+          '<label>Ảnh</label>' +
+          '<div class="photo-upload">' +
+            '<div class="photo-preview" id="eventPhotoPreview" style="width:96px;height:72px;border-radius:4px;">' +
+              (pendingEventPhotoData ? '<img src="' + pendingEventPhotoData + '">' : 'Ảnh') +
+            '</div>' +
+            '<input type="file" id="eventPhotoInput" accept="image/*">' +
+          '</div>' +
+          '<div class="hint">Nên chọn ảnh rõ nét (JPG/PNG). Ảnh sẽ được thu nhỏ để lưu trong file.</div>' +
+        '</div>' +
+        '<div class="field"><label>Tên sự kiện</label><input type="text" id="fEventTitle" placeholder="VD: Lễ giỗ Tổ năm 2024" value="' + escapeHtml(editing ? editing.title : '') + '"></div>' +
+        '<div class="field"><label>Ngày sự kiện</label><input type="text" id="fEventDate" placeholder="VD: 15/8/2024 hoặc Tết Nguyên đán 2023" value="' + escapeHtml(editing ? editing.date : '') + '"></div>' +
+        '<div class="field"><label>Ghi chú</label><input type="text" id="fEventNote" placeholder="Mô tả ngắn (không bắt buộc)" value="' + escapeHtml(editing ? editing.note : '') + '"></div>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-primary" id="fSaveEvent">Lưu</button>' +
+          '<button class="btn" id="fCancelEvent">Hủy</button>' +
+        '</div>' +
+      '</div>';
+
+    // Photo upload — reuse same compression logic, larger max for events
+    var inputEl = document.getElementById('eventPhotoInput');
+    var previewEl = document.getElementById('eventPhotoPreview');
+    inputEl.addEventListener('change', function(e){
+      var file = e.target.files[0];
+      if(!file) return;
+      previewEl.textContent = 'Đang xử lý...';
+      var reader = new FileReader();
+      reader.onerror = function(){
+        alert('Không đọc được file ảnh này.');
+        previewEl.innerHTML = pendingEventPhotoData ? '<img src="' + pendingEventPhotoData + '">' : 'Ảnh';
+      };
+      reader.onload = function(ev){
+        var rawDataUrl = ev.target.result;
+        var img = new Image();
+        img.onerror = function(){
+          alert('Không hiển thị được ảnh này. Vui lòng chọn JPG hoặc PNG.');
+          previewEl.innerHTML = pendingEventPhotoData ? '<img src="' + pendingEventPhotoData + '">' : 'Ảnh';
+        };
+        img.onload = function(){
+          var newData;
+          try{
+            var maxDim = 960;
+            var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            var w = Math.round(img.width * scale) || 1, h = Math.round(img.height * scale) || 1;
+            var canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            newData = canvas.toDataURL('image/jpeg', 0.82);
+          }catch(err){
+            newData = rawDataUrl;
+          }
+          pendingEventPhotoData = newData;
+          previewEl.innerHTML = '<img src="' + newData + '">';
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('fSaveEvent').addEventListener('click', function(){
+      var title = document.getElementById('fEventTitle').value.trim();
+      if(!title){ alert('Vui lòng nhập tên sự kiện.'); return; }
+      if(!pendingEventPhotoData && !editing){
+        // Cho phép lưu không ảnh, nhưng nhắc
+        if(!confirm('Chưa chọn ảnh. Vẫn lưu sự kiện không có ảnh?')) return;
+      }
+      var payload = {
+        title: title,
+        date: document.getElementById('fEventDate').value.trim(),
+        note: document.getElementById('fEventNote').value.trim(),
+        photo: pendingEventPhotoData || null
+      };
+      if(!state.events) state.events = [];
+      if(editing){
+        Object.assign(editing, payload);
+      } else {
+        state.events.push(Object.assign({ id: uid() }, payload));
+      }
+      persist();
+      renderEventsView();
+    });
+    document.getElementById('fCancelEvent').addEventListener('click', function(){
+      if(editing) openEventDetail(editing.id);
+      else renderEventsView();
+    });
+  }
+
+  function setView(view){
+    currentView = view;
+    document.querySelectorAll('.view-tab').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-view') === view);
+    });
+    document.body.classList.remove('page-tree', 'page-detail');
+    var sidebarEl = document.querySelector('.sidebar');
+    var resizeEl = document.getElementById('resizeHandle');
+    if(view === 'history'){
+      if(sidebarEl) sidebarEl.style.display = 'none';
+      if(resizeEl) resizeEl.style.display = 'none';
+      var main = document.getElementById('mainPanel');
+      if(main) main.style.display = '';
+      renderHistoryView();
+    } else if(view === 'cemetery'){
+      if(sidebarEl) sidebarEl.style.display = 'none';
+      if(resizeEl) resizeEl.style.display = 'none';
+      var main2 = document.getElementById('mainPanel');
+      if(main2) main2.style.display = '';
+      renderCemeteryView();
+    } else if(view === 'events'){
+      if(sidebarEl) sidebarEl.style.display = 'none';
+      if(resizeEl) resizeEl.style.display = 'none';
+      var main3 = document.getElementById('mainPanel');
+      if(main3) main3.style.display = '';
+      renderEventsView();
+    } else {
+      // Quay tab cây: về danh sách cây (không giữ trang chi tiết)
+      selectedId = null;
+      pageOverlay = false;
+      if(sidebarEl) sidebarEl.style.display = '';
+      if(resizeEl) resizeEl.style.display = '';
+      renderAll();
+    }
+  }
+
+  document.getElementById('tabTree').addEventListener('click', function(){ setView('tree'); });
+  document.getElementById('tabHistory').addEventListener('click', function(){ setView('history'); });
+  document.getElementById('tabCemetery').addEventListener('click', function(){ setView('cemetery'); });
+  document.getElementById('tabEvents').addEventListener('click', function(){ setView('events'); });
+
+  function renderAll(){
+    renderStats();
+    renderTree();
+    renderMain();
+    updatePageLayout();
+  }
+
+  function buildExportHtml(){
+    var dataScript = document.getElementById('family-data');
+    dataScript.textContent = JSON.stringify({
+      familyName: state.familyName,
+      members: state.members,
+      history: state.history,
+      compiler: state.compiler,
+      events: state.events || []
+    });
+    return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  }
+
+  function buildShareHtml(){
+    var dataScript = document.getElementById('family-data');
+    var original = dataScript.textContent;
+    dataScript.textContent = JSON.stringify({
+      familyName: state.familyName,
+      members: state.members,
+      history: state.history,
+      compiler: state.compiler,
+      events: state.events || [],
+      mode: 'readonly'
+    });
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    dataScript.textContent = original;
+    return html;
+  }
+
+  function download(filename, content, mime){
+    var blob = new Blob([content], { type: mime });
+    downloadBlob(filename, blob);
+  }
+  function downloadBlob(filename, blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function autoResizeFamilyName(){
+    var el = document.getElementById('familyName');
+    if(!el) return;
+    el.style.height = '0';
+    var h = el.scrollHeight;
+    // Tránh dòng trống thừa: tối thiểu 1 dòng theo line-height
+    var minH = Math.ceil(parseFloat(getComputedStyle(el).lineHeight) || 28);
+    el.style.height = Math.max(h, minH) + 'px';
+  }
+
+  document.getElementById('familyName').addEventListener('input', function(e){
+    state.familyName = e.target.value;
+    document.title = state.familyName;
+    persist();
+    autoResizeFamilyName();
+  });
+
+  document.getElementById('compilerName').addEventListener('input', function(e){
+    state.compiler = e.target.value;
+    persist();
+  });
+
+  document.getElementById('btnExport').addEventListener('click', function(){
+    var html = buildExportHtml();
+    var safeName = (state.familyName || 'gia-pha').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+    download(safeName + '.html', html, 'text/html');
+  });
+
+  function escapeXml(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function xmlRun(text, opts){
+    opts = opts || {};
+    var rPr = '<w:rPr>' +
+      (opts.bold ? '<w:b/>' : '') +
+      (opts.italic ? '<w:i/>' : '') +
+      '<w:sz w:val="' + (opts.size || 22) + '"/>' +
+      '<w:szCs w:val="' + (opts.size || 22) + '"/>' +
+      '</w:rPr>';
+    return '<w:r>' + rPr + '<w:t xml:space="preserve">' + escapeXml(text) + '</w:t></w:r>';
+  }
+  function xmlPara(runsXml, opts){
+    opts = opts || {};
+    var pPr = '<w:pPr>' +
+      (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : '') +
+      (opts.indent ? '<w:ind w:left="' + opts.indent + '"/>' : '') +
+      '<w:spacing w:before="' + (opts.before || 0) + '" w:after="' + (opts.after || 60) + '"/>' +
+      '</w:pPr>';
+    return '<w:p>' + pPr + runsXml + '</w:p>';
+  }
+
+  function buildDocxDocumentXml(){
+    var sortedGens = {};
+    state.members.forEach(function(m){
+      var g = Number(m.generation) || 0;
+      if(!sortedGens[g]) sortedGens[g] = [];
+      sortedGens[g].push(m);
+    });
+    var genKeys = Object.keys(sortedGens).map(Number).sort(function(a,b){ return a - b; });
+
+    function siblingSortedList(parentId){
+      var parent = getMember(parentId);
+      var sps = getSpouses(parent);
+      var all = getChildren(parentId);
+      if(sps.length <= 1){
+        return all.slice().sort(compareSiblings);
+      }
+      var result = [];
+      sps.forEach(function(sp){
+        var group = all.filter(function(c){ return (c.spouseId || sps[0].id) === sp.id; });
+        group.sort(compareSiblings);
+        result = result.concat(group);
+      });
+      return result;
+    }
+
+    var pathCache = {};
+    function computePath(m){
+      if(pathCache[m.id]) return pathCache[m.id];
+      var path = [];
+      var current = m;
+      while(current){
+        var pid = current.parentId || null;
+        var siblings = siblingSortedList(pid);
+        var idx = siblings.findIndex(function(s){ return s.id === current.id; });
+        path.unshift(idx);
+        current = pid ? getMember(pid) : null;
+      }
+      pathCache[m.id] = path;
+      return path;
+    }
+    function comparePath(a, b){
+      var len = Math.max(a.length, b.length);
+      for(var i = 0; i < len; i++){
+        var av = a[i] === undefined ? -1 : a[i];
+        var bv = b[i] === undefined ? -1 : b[i];
+        if(av !== bv) return av - bv;
+      }
+      return 0;
+    }
+    genKeys.forEach(function(g){
+      sortedGens[g].sort(function(a,b){
+        return comparePath(computePath(a), computePath(b));
+      });
+    });
+
+    function pageBreak(){
+      return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    }
+
+    function writeMemberBlock(m, sp, numLabel){
+      var nameLine = m.name || '(chưa đặt tên)';
+      if(sp && sp.name) nameLine += ' & ' + sp.name;
+      var html = xmlPara(xmlRun(numLabel + '. ' + nameLine, { bold: true, size: 24 }), { before: 100, after: 40 });
+      var fields = [
+        ['Ngày sinh', m.birth],
+        ['Ngày mất', m.death],
+        ['Hưởng thọ', m.tho ? (m.tho + (/^\d+$/.test(m.tho) ? ' tuổi' : '')) : ''],
+        ['Nơi an táng', m.burial],
+        ['Ghi chú', m.note]
+      ];
+      fields.forEach(function(f){
+        if(!f[1]) return;
+        html += xmlPara(xmlRun(f[0] + ': ' + f[1], { size: 22 }), { indent: 420, after: 16 });
+      });
+      if(sp && sp.name){
+        var spFields = [
+          ['Ngày sinh', sp.birth],
+          ['Ngày mất', sp.death],
+          ['Hưởng thọ', sp.tho ? (sp.tho + (/^\d+$/.test(sp.tho) ? ' tuổi' : '')) : ''],
+          ['Nơi an táng', sp.burial],
+          ['Ghi chú', sp.note]
+        ].filter(function(f){ return !!f[1]; });
+        if(spFields.length){
+          html += xmlPara(xmlRun('Thông tin vợ/chồng (' + sp.name + '):', { italic: true, size: 22 }), { indent: 420, after: 16 });
+          spFields.forEach(function(f){
+            html += xmlPara(xmlRun(f[0] + ': ' + f[1], { size: 22 }), { indent: 700, after: 16 });
+          });
+        }
+      }
+      return html;
+    }
+
+    var body = '';
+    // Trang bìa
+    body += xmlPara(xmlRun((state.familyName || 'GIA PHẢ DÒNG HỌ').toUpperCase(), { bold: true, size: 40 }), { align: 'center', before: 600, after: 80 });
+    body += xmlPara(xmlRun('Tài liệu tổng hợp để in — sắp xếp theo đời', { italic: true, size: 20 }), { align: 'center', after: 200 });
+    if(state.compiler && state.compiler.trim()){
+      body += xmlPara(xmlRun('Biên soạn: ' + state.compiler, { italic: true, size: 20 }), { align: 'center', after: 40 });
+    }
+
+    // Lược sử — trang riêng
+    if(state.history && state.history.trim()){
+      body += pageBreak();
+      body += xmlPara(xmlRun('LƯỢC SỬ DÒNG HỌ', { bold: true, size: 32 }), { align: 'center', before: 200, after: 200 });
+      state.history.split('\n').forEach(function(line){
+        body += xmlPara(xmlRun(line, { size: 22 }), { after: 60 });
+      });
+    }
+
+    // Đếm tổng hợp
+    var totalMembers = state.members.length;
+    var totalSpouses = 0;
+    var totalFamilies = 0;
+    state.members.forEach(function(m){
+      var namedSp = getSpouses(m).filter(function(s){ return s && s.name; });
+      totalSpouses += namedSp.length;
+      if(namedSp.length > 0) totalFamilies++;
+    });
+    var totalPeople = totalMembers + totalSpouses;
+
+    // Mỗi đời — trang mới; trong đời nhóm theo bố mẹ
+    genKeys.forEach(function(g){
+      body += pageBreak();
+      body += xmlPara(xmlRun('ĐỜI THỨ ' + g, { bold: true, size: 32 }), { align: 'center', before: 80, after: 200 });
+
+      var membersInGen = sortedGens[g];
+
+      if(g <= 1){
+        // Đời 1 (khởi tổ): đánh số 1, 2, 3…
+        var stt = 0;
+        membersInGen.forEach(function(m){
+          var sps = getSpouses(m);
+          var rows = sps.length ? sps : [null];
+          rows.forEach(function(sp){
+            stt++;
+            body += writeMemberBlock(m, sp, String(stt));
+          });
+        });
+      } else {
+        // Nhóm theo parentId, giữ thứ tự theo path
+        var groupOrder = [];
+        var groups = {};
+        membersInGen.forEach(function(m){
+          var pid = m.parentId || '__none__';
+          if(!groups[pid]){
+            groups[pid] = [];
+            groupOrder.push(pid);
+          }
+          groups[pid].push(m);
+        });
+        // Sắp xếp thành viên trong mỗi nhóm theo anh em
+        groupOrder.forEach(function(pid){
+          groups[pid].sort(compareSiblings);
+        });
+
+        var familyIdx = 0;
+        groupOrder.forEach(function(pid){
+          familyIdx++;
+          var parent = pid !== '__none__' ? getMember(pid) : null;
+          var parentLabel = parent && parent.name
+            ? ('Con ông ' + parent.name)
+            : 'Chi nhánh (chưa rõ cha/mẹ)';
+          body += xmlPara(xmlRun(familyIdx + '. ' + parentLabel, { bold: true, size: 26 }), { before: 180, after: 80 });
+
+          var childIdx = 0;
+          groups[pid].forEach(function(m){
+            var sps = getSpouses(m);
+            var rows = sps.length ? sps : [null];
+            rows.forEach(function(sp){
+              childIdx++;
+              body += writeMemberBlock(m, sp, familyIdx + '.' + childIdx);
+            });
+          });
+        });
+      }
+    });
+
+    // Trang cuối — Tổng hợp
+    body += pageBreak();
+    body += xmlPara(xmlRun('TỔNG HỢP', { bold: true, size: 32 }), { align: 'center', before: 200, after: 200 });
+    body += xmlPara(xmlRun('Tổng số người trong gia phả: ' + totalPeople + ' người (gồm ' + totalMembers + ' thành viên trên cây và ' + totalSpouses + ' vợ/chồng).', { size: 22 }), { after: 60 });
+    body += xmlPara(xmlRun('Tổng số gia đình (có vợ/chồng): ' + totalFamilies + ' gia đình.', { size: 22 }), { after: 60 });
+    body += xmlPara(xmlRun('Số đời: ' + genKeys.length + ' đời.', { size: 22 }), { after: 120 });
+
+    if(state.compiler && state.compiler.trim()){
+      body += xmlPara(xmlRun('Biên soạn: ' + state.compiler, { italic: true, size: 20 }), { align: 'right', before: 200, after: 20 });
+    }
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>' +
+      '</w:sectPr></w:body></w:document>';
+  }
+
+  document.getElementById('btnExportDocx').addEventListener('click', function(){
+    if(state.members.length === 0){
+      alert('Chưa có thành viên nào để xuất.');
+      return;
+    }
+    if(typeof JSZip === 'undefined'){
+      alert('Không tải được thư viện tạo file Word. Vui lòng kiểm tra kết nối internet rồi thử lại.');
+      return;
+    }
+    var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '</Types>';
+    var relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      '</Relationships>';
+    var documentXml = buildDocxDocumentXml();
+
+    var zip = new JSZip();
+    zip.file('[Content_Types].xml', contentTypesXml);
+    zip.file('_rels/.rels', relsXml);
+    zip.file('word/document.xml', documentXml);
+    zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    }).then(function(blob){
+      var safeName = (state.familyName || 'gia-pha').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+      downloadBlob(safeName + '-in.docx', blob);
+    }).catch(function(){
+      alert('Có lỗi khi tạo file Word. Vui lòng thử lại.');
+    });
+  });
+
+  document.getElementById('btnMenu').addEventListener('click', function(e){
+    e.stopPropagation();
+    document.getElementById('menuPop').classList.toggle('hidden');
+  });
+  document.addEventListener('click', function(){
+    document.getElementById('menuPop').classList.add('hidden');
+  });
+
+  document.getElementById('btnExportShare').addEventListener('click', function(){
+    var html = buildShareHtml();
+    var safeName = (state.familyName || 'gia-pha').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+    download(safeName + '-chi-xem.html', html, 'text/html');
+    document.getElementById('menuPop').classList.add('hidden');
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', function(){
+    download('gia-pha-backup.json', JSON.stringify(state, null, 2), 'application/json');
+  });
+
+  document.getElementById('btnImport').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var text = ev.target.result;
+      var data = null;
+      try{
+        data = JSON.parse(text);
+      }catch(err){
+        var match = text.match(/<script id="family-data" type="application\/json">([\s\S]*?)<\/script>/);
+        if(match){
+          try{ data = JSON.parse(match[1]); }catch(e2){}
+        }
+      }
+      if(!data || !data.members){
+        alert('Không đọc được dữ liệu từ file này.');
+        return;
+      }
+      if(!confirm('Nhập dữ liệu sẽ thay thế toàn bộ dữ liệu hiện tại. Tiếp tục?')) return;
+      state.familyName = data.familyName || state.familyName;
+      state.members = data.members;
+      state.history = data.history || '';
+      state.compiler = data.compiler || '';
+      state.events = data.events || [];
+      // Chuẩn hóa spouses
+      state.members.forEach(function(m){
+        if(m.spouses && Array.isArray(m.spouses)){
+          m.spouses.forEach(function(s){ if(!s.id) s.id = uid(); });
+          return;
+        }
+        var so = null;
+        if(typeof m.spouse === 'string'){ so = m.spouse ? { name: m.spouse } : null; }
+        else if(m.spouse){ so = m.spouse; }
+        m.spouses = (so && so.name) ? [Object.assign({ id: uid() }, so)] : [];
+        delete m.spouse;
+      });
+      document.getElementById('familyName').value = state.familyName;
+      document.getElementById('compilerName').value = state.compiler;
+      autoResizeFamilyName();
+      selectedId = null;
+      persist();
+      if(currentView === 'history') renderHistoryView();
+      else if(currentView === 'cemetery') renderCemeteryView();
+      else if(currentView === 'events') renderEventsView();
+      else renderAll();
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnClearAll').addEventListener('click', function(){
+    if(!confirm('Xóa toàn bộ dữ liệu gia phả (cây gia phả, lược sử và ảnh sự kiện)? Hành động này không thể hoàn tác.')) return;
+    state.members = [];
+    state.history = '';
+    state.events = [];
+    selectedId = null;
+    persist();
+    if(currentView === 'history') renderHistoryView();
+    else if(currentView === 'cemetery') renderCemeteryView();
+    else if(currentView === 'events') renderEventsView();
+    else renderAll();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    searchTerm = e.target.value.trim().toLowerCase();
+    renderTree();
+  });
+
+  // Khởi tạo
+  loadInitial();
+  document.getElementById('familyName').value = state.familyName;
+  document.getElementById('compilerName').value = state.compiler;
+  document.title = state.familyName;
+  autoResizeFamilyName();
+  applyReadOnlyUI();
+  renderAll();
+
+  // Sidebar resize
+  (function initSidebarResize(){
+    var sidebarEl = document.querySelector('.sidebar');
+    var STEP = 40, MIN_W = 240, MAX_W = 640;
+    var width = 340;
+    try{
+      var saved = parseInt(localStorage.getItem('giaPhaSidebarWidth'), 10);
+      if(saved) width = Math.max(MIN_W, Math.min(MAX_W, saved));
+    }catch(e){}
+    function apply(){ sidebarEl.style.width = width + 'px'; }
+    function save(){ try{ localStorage.setItem('giaPhaSidebarWidth', String(width)); }catch(e){} }
+    apply();
+
+    document.getElementById('resizeRightBtn').addEventListener('click', function(){
+      width = Math.min(MAX_W, width + STEP);
+      apply(); save();
+    });
+    document.getElementById('resizeLeftBtn').addEventListener('click', function(){
+      width = Math.max(MIN_W, width - STEP);
+      apply(); save();
+    });
+
+    var handle = document.getElementById('resizeHandle');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e){
+      if(e.target.closest('.resize-arrow')) return;
+      dragging = true;
+      document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e){
+      if(!dragging) return;
+      var rect = sidebarEl.getBoundingClientRect();
+      width = Math.max(MIN_W, Math.min(MAX_W, e.clientX - rect.left));
+      apply();
+    });
+    document.addEventListener('mouseup', function(){
+      if(dragging){ dragging = false; document.body.style.userSelect = ''; save(); }
+    });
+  })();
+})();
+</script>
+</body>
+</html>
